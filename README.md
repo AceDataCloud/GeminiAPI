@@ -17,6 +17,8 @@ Generate text and build conversations with Gemini models through Ace Data Cloud.
 export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
 ```
 
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [Current pricing](https://platform.acedata.cloud/services/gemini?lang=en)
+
 ## Quickstart
 
 ### Request
@@ -75,6 +77,14 @@ Explore the supported endpoints and integration guides for Gemini.
 | ---- | ---- | ------------ |
 | [Gemini Chat Completion API](https://platform.acedata.cloud/documents/gemini-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/gemini/chat/completions` | [Gemini Chat Completion API Integration Guide](docs/gemini_chat_completions_api_integration_guide.md) |
 | [Gemini Generate Content API](https://platform.acedata.cloud/documents/gemini-generate-content-api?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/models/{model}:generateContent` | [Gemini Generate Content API Integration Guide](docs/gemini_generate_content_api_integration_guide.md) |
+
+## Responses and Messages formats
+
+`gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` also accept the [Responses format](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en) on `/v1/responses` (alias `/openai/responses`) and the [Messages format](https://platform.acedata.cloud/documents/claude-messages?lang=en) on `/v1/messages`.
+
+For Responses, send `model` and `input`; read `output_text` content blocks in `output`. Omit `store` or set it to `false`, omit `previous_response_id`, and keep history in `input`. Function tools run on the client and return `function_call_output` with the original `call_id`.
+
+For Messages, send `model`, `messages` and `max_tokens`; read `content` text blocks and `usage`. Pass history in `messages`; return tool results with the matching `tool_use_id`. Streaming uses Responses events or Messages events according to the endpoint, not native Generate Content chunks. Model-specific native availability restrictions in the [Generate Content guide](docs/gemini_generate_content_api_integration_guide.md#current-support) still apply to native calls.
 
 ## Troubleshooting
 
