@@ -78,13 +78,19 @@ Explore the supported endpoints and integration guides for Gemini.
 | [Gemini Chat Completion API](https://platform.acedata.cloud/documents/gemini-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/gemini/chat/completions` | [Gemini Chat Completion API Integration Guide](docs/gemini_chat_completions_api_integration_guide.md) |
 | [Gemini Generate Content API](https://platform.acedata.cloud/documents/gemini-generate-content-api?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/models/{model}:generateContent` | [Gemini Generate Content API Integration Guide](docs/gemini_generate_content_api_integration_guide.md) |
 
+## Native Generate Content and pricing
+
+`gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` also support `POST /v1/models/{model}:generateContent` and `POST /v1/models/{model}:streamGenerateContent?alt=sse`. These native methods use `contents`, not `messages`; existing `/v1beta` clients retain the same key and pricing.
+
+Native input, output and cache-read rates are 70% of the corresponding Google Gemini API Standard rates when converted using the maximum-package Credits exchange rate. Thinking tokens count as output; account usage discounts apply separately. This native pricing is not a Chat Completions price guarantee. See the [native guide](docs/gemini_generate_content_api_integration_guide.md#native-pricing) for usage accounting and the [current service pricing](https://platform.acedata.cloud/services/gemini?lang=en) before calling.
+
 ## Responses and Messages formats
 
 `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` also accept the [Responses format](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en) on `/v1/responses` (alias `/openai/responses`) and the [Messages format](https://platform.acedata.cloud/documents/claude-messages?lang=en) on `/v1/messages`.
 
 For Responses, send `model` and `input`; read `output_text` content blocks in `output`. Omit `store` or set it to `false`, omit `previous_response_id`, and keep history in `input`. Function tools run on the client and return `function_call_output` with the original `call_id`.
 
-For Messages, send `model`, `messages` and `max_tokens`; read `content` text blocks and `usage`. Pass history in `messages`; return tool results with the matching `tool_use_id`. Streaming uses Responses events or Messages events according to the endpoint, not native Generate Content chunks. Model-specific native availability restrictions in the [Generate Content guide](docs/gemini_generate_content_api_integration_guide.md#current-support) still apply to native calls.
+For Messages, send `model`, `messages` and `max_tokens`; read `content` text blocks and `usage`. Pass history in `messages`; return tool results with the matching `tool_use_id`. Streaming uses Responses events or Messages events according to the endpoint, not native Generate Content chunks. For native input and parameter support, follow the [Generate Content guide](docs/gemini_generate_content_api_integration_guide.md#current-support), not these protocol-specific request formats.
 
 ## Troubleshooting
 

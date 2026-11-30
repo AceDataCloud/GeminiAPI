@@ -14,15 +14,20 @@ The native endpoints accept text, image, video, and audio inputs, with media sup
 
 Use `gemini-4-neon` in the Chat Completions `model` field or the native `generateContent` URL. Thinking tokens count toward output usage.
 
-`gemini-4-carbon` and `gemini-4-hydrogen` are currently available through Chat Completions; native Generate Content is temporarily unavailable for these two models. Their official multimodal specifications do not establish that every input type has been verified on this platform. Use the Chat Completions contract for current integrations and validate native inputs and parameters separately when native access becomes available. Both models support implicit caching only; thinking tokens are billed at the output rate. Check the current model pricing before calling them.
+`gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` are available on both native generation methods. Model specifications do not establish that every input type or optional parameter has been verified on this platform; follow the published native contract and check the actual response. Carbon and Hydrogen support implicit caching only; thinking tokens are billed at the output rate.
 
 For files such as audio submitted through `fileData.fileUri`, use an HTTPS URL that is directly accessible without a login. Keep signed URLs valid for the entire request processing time. Non-streaming audio analysis returns only after the model finishes processing and may take more than 90 seconds. Set a sufficiently long total client timeout for the file size and use case so the connection is not closed while the server is still processing.
 
-## Application Process
+## Get an API key
 
-To use the Gemini Generate Content API, you can first visit the [Gemini Generate Content API](https://platform.acedata.cloud/documents/gemini-generate-content-api) page and click the "Acquire" button to obtain the credentials needed for the request.
+1. Open [Applications](https://platform.acedata.cloud/console/applications?lang=en) and sign in or register.
+2. Find **General Application** and click the copy button marked **1**. If needed, select **Initialize General Application** first. Confirm service access and sufficient balance.
 
-If you are not logged in or registered, you will be automatically redirected to the login page. Upon the first application, there will be a free quota provided.
+![Copy the API key from General Application using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
+
+3. Use the copied key as `YOUR_API_KEY` in the examples. Keep it on your server.
+
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [API reference](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en) · [Current pricing](https://platform.acedata.cloud/services/gemini?lang=en)
 
 ## Basic Usage
 
@@ -85,6 +90,16 @@ Example return result:
 
 `usageMetadata` preserves the native Gemini token fields. Ace Data Cloud also returns a normalized `usage` object; read the per-call charge from `usage.cost` across model protocols. The `cost` preview is optional: if pricing is temporarily unavailable, the model response still succeeds and returns token usage without `cost`. The finalized usage record remains authoritative.
 
+### Native pricing
+
+For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`, both `generateContent` and `streamGenerateContent` use native-interface pricing. Input, output and cache-read rates are **70% of the corresponding Google Gemini API Standard rates**, converted using the maximum-package Credits exchange rate. Account usage discounts apply separately; do not apply this native rate to Chat Completions or other protocol endpoints.
+
+- Cached prompt tokens are included in prompt usage; cache hits are charged at the cache-read rate instead of being charged again as uncached input.
+- Visible completion tokens and thinking tokens are both charged at the output rate.
+- Tool-use prompt tokens are separate input usage and are charged at the input rate.
+
+The current Argon/Carbon baseline uses Google's Standard promotional rate through **2026-11-30**. Check [current Gemini pricing](https://platform.acedata.cloud/services/gemini?lang=en) and [Google Gemini API pricing](https://aistudio.google.com/docs/pricing) rather than assuming a permanent promotional price. `usage.cost` is an optional preview, not the finalized bill.
+
 ### Streaming
 
 Send a POST request to `/v1/models/{model}:streamGenerateContent?alt=sse`:
@@ -123,6 +138,9 @@ The stream ends when the connection closes; native Gemini streams do not send `d
 | Model Name | Description |
 |---------|------|
 | `gemini-4-argon` | Deep reasoning model supported on `generateContent` and streaming generation |
+| `gemini-4-carbon` | Native ordinary and streaming generation; implicit caching only |
+| `gemini-4-hydrogen` | Native ordinary and streaming generation; implicit caching only |
+| `gemini-4-neon` | Native ordinary and streaming generation; thinking tokens count as output |
 | `gemini-2.5-flash` | Excellent cost-performance ratio, suitable for high-volume low-latency tasks |
 | `gemini-2.5-pro` | Most advanced model, deep reasoning for complex tasks |
 | `gemini-2.5-flash-lite` | Fastest and most economical multi-modal model |
