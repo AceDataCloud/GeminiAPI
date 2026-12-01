@@ -98,7 +98,7 @@ For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`
 - Visible completion tokens and thinking tokens are both charged at the output rate.
 - Tool-use prompt tokens are separate input usage and are charged at the input rate.
 
-The current Argon/Carbon baseline uses Google's Standard promotional rate through **2026-11-30**. Check [current Gemini pricing](https://platform.acedata.cloud/services/gemini?lang=en) and [Google Gemini API pricing](https://aistudio.google.com/docs/pricing) rather than assuming a permanent promotional price. `usage.cost` is an optional preview, not the finalized bill.
+From **2026-12-01**, the Argon/Carbon baseline uses Google's Standard rate, replacing the promotion that ended on 2026-11-30. The Google baseline per million tokens is $4 for input (including audio input), $20 for output, and $0.20 for cache reads (including cached audio); the native API applies the 70% rate and Credits conversion above. This baseline change also updates Argon/Carbon pricing on the other supported protocols, but those retain their own protocol-specific rates. Hydrogen and Neon rates are unchanged. Check [current Gemini pricing](https://platform.acedata.cloud/services/gemini?lang=en) and [Google Gemini API pricing](https://aistudio.google.com/docs/pricing). `usage.cost` is an optional preview, not the finalized bill.
 
 ### Streaming
 
