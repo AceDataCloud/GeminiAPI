@@ -92,6 +92,25 @@ For Responses, send `model` and `input`; read `output_text` content blocks in `o
 
 For Messages, send `model`, `messages` and `max_tokens`; read `content` text blocks and `usage`. Pass history in `messages`; return tool results with the matching `tool_use_id`. Streaming uses Responses events or Messages events according to the endpoint, not native Generate Content chunks. For native input and parameter support, follow the [Generate Content guide](docs/gemini_generate_content_api_integration_guide.md#current-support), not these protocol-specific request formats.
 
+## Omni 1.2 Flash video generation
+
+Use `POST /gemini/videos` with `model: "omni-1.2-flash"` and a non-empty `prompt`. For a short text-to-video request, set `duration: 3`, `resolution: "720p"`, `aspect_ratio: "16:9"` and `async: true`. Save the returned `task_id`, then repeat `POST /gemini/tasks` with `{"action":"retrieve","id":"TASK_ID"}` until that same task finishes; do not resubmit generation to check progress. When `finished_at` is non-null, inspect `response.success` and open `response.data[0].video_url` on success. Retain the task ID and `trace_id` on failure. This is a procedure, not a recorded Omni 1.2 result.
+
+| Resolution | Standard price per second |
+| --- | ---: |
+| `360p` | 0.40 Credits |
+| `720p` (default), `1080p` | 0.65 Credits |
+| `4K` | 1.30 Credits |
+
+A 3-second 720p output is 1.95 Credits at the standard rate. Check [current Gemini pricing](https://platform.acedata.cloud/services/gemini?lang=en) before calling.
+
+- Text, first-frame and reference-image generation support integer durations of 3–15 seconds, default 10. Omit `generation_type` for pure text.
+- One `image_urls` entry defaults to first-frame input; multiple entries default to references. To select explicitly, use `generation_type: "frame"` with one image or `"reference"` with 1–10 images.
+- For extension, use `generation_type: "extend"` with one `video_urls` entry and no images. Set `duration` to 3–10 seconds; only the newly generated seconds are billed.
+- For editing, use `generation_type: "edit"` with one video of at most 15 seconds, omit `image_urls` and `duration`, and pay for the source video's actual seconds.
+
+The default `omni-flash` remains available at 720p/1080p with its existing billing and video-editing rule: a video reference also requires at least one image. Do not apply Omni 1.2's edit/extend procedure to that model. [Video API](https://platform.acedata.cloud/documents/gemini-videos?lang=en) · [Video integration guide](https://platform.acedata.cloud/documents/gemini-videos-integration?lang=en) · [Task API](https://platform.acedata.cloud/documents/gemini-tasks?lang=en)
+
 ## Troubleshooting
 
 - For authentication errors, open [Manage Keys](https://platform.acedata.cloud/console/credentials?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) to check the key’s allowed APIs, expiration and usage limit.
