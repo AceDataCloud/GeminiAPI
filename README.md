@@ -82,7 +82,9 @@ Explore the supported endpoints and integration guides for Gemini.
 
 `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` also support `POST /v1/models/{model}:generateContent` and `POST /v1/models/{model}:streamGenerateContent?alt=sse`. These native methods use `contents`, not `messages`; existing `/v1beta` clients retain the same key and pricing.
 
-Native input, output and cache-read rates are 70% of the corresponding Google Gemini API Standard rates when converted using the maximum-package Credits exchange rate. Thinking tokens count as output; account usage discounts apply separately. This native pricing is not a Chat Completions price guarantee. See the [native guide](docs/gemini_generate_content_api_integration_guide.md#native-pricing) for usage accounting and the [current service pricing](https://platform.acedata.cloud/services/gemini?lang=en) before calling.
+For these four text models, native input, output and cache-read rates are 40% of the corresponding Google Gemini API Standard rates when converted using the maximum-package Credits exchange rate. Thinking tokens count as output; account usage discounts apply separately. See the [native pricing guide](docs/gemini_generate_content_api_integration_guide.md#native-pricing) and [current service pricing](https://platform.acedata.cloud/services/gemini?lang=en).
+
+To generate or edit images, use a [native Nano Banana model](docs/gemini_generate_content_api_integration_guide.md#generate-or-edit-images-with-nano-banana), such as `gemini-nano-banana-2.1` or `gemini-nano-banana-3`, in the `generateContent` URL. Send the prompt and any reference images in `contents[].parts`. The image comes back as Base64 `inlineData`, not a URL. These models are priced per successful output at the selected size, not by the Gemini 4 text token rates.
 
 ## Responses and Messages formats
 
@@ -117,13 +119,3 @@ The default `omni-flash` remains available at 720p/1080p with its existing billi
 - For insufficient balance, open the application and review its balance and the current service price.
 - For request validation errors, compare the model and required fields with the linked API reference.
 - For a long-running or failed task, retain `task_id` and `trace_id` when contacting [support](https://platform.acedata.cloud/support?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-
-## Trial account concurrency
-
-Accounts with neither a successful paid top-up nor an administrator's manual credit addition may run **one billable request at a time across the entire account**, shared by all API keys and services. Rewards, redemption cards and transferred credits do not count as paid top-ups. A successful paid top-up or manual credit addition removes this trial restriction; balance and key usage-limit checks still apply.
-
-A new billable request returns `429 too_many_requests` while another is running. Wait for the active request's final result before submitting the next one. Free task polling remains available.
-
-For async APIs, acceptance or a task ID is not completion: keep querying the same task until its final result. A disconnect or proxy timeout does not mean execution stopped. If a task has no terminal result for a long time, contact support with `trace_id`.
-
-This restriction changes neither trial API availability nor pricing; fees are settled after execution based on actual usage.

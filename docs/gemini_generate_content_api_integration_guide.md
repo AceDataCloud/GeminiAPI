@@ -92,13 +92,13 @@ Example return result:
 
 ### Native pricing
 
-For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`, both `generateContent` and `streamGenerateContent` use native-interface pricing. Input, output and cache-read rates are **70% of the corresponding Google Gemini API Standard rates**, converted using the maximum-package Credits exchange rate. Account usage discounts apply separately; do not apply this native rate to Chat Completions or other protocol endpoints.
+For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`, both `generateContent` and `streamGenerateContent` use native-interface pricing. Input, output and cache-read rates are **40% of the corresponding Google Gemini API Standard rates**, converted using the maximum-package Credits exchange rate. Account usage discounts apply separately; use each protocol's published pricing rather than applying the native ratio to other endpoints.
 
 - Cached prompt tokens are included in prompt usage; cache hits are charged at the cache-read rate instead of being charged again as uncached input.
 - Visible completion tokens and thinking tokens are both charged at the output rate.
 - Tool-use prompt tokens are separate input usage and are charged at the input rate.
 
-From **2026-12-01**, the Argon/Carbon baseline uses Google's Standard rate, replacing the promotion that ended on 2026-11-30. The Google baseline per million tokens is $4 for input (including audio input), $20 for output, and $0.20 for cache reads (including cached audio); the native API applies the 70% rate and Credits conversion above. This baseline change also updates Argon/Carbon pricing on the other supported protocols, but those retain their own protocol-specific rates. Hydrogen and Neon rates are unchanged. Check [current Gemini pricing](https://platform.acedata.cloud/services/gemini?lang=en) and [Google Gemini API pricing](https://aistudio.google.com/docs/pricing). `usage.cost` is an optional preview, not the finalized bill.
+For Argon and Carbon, the Google Standard baseline per million tokens is $4 for input (including audio input), $20 for output, and $0.20 for cache reads (including cached audio). The native API applies the 40% rate and Credits conversion above. Check [current Gemini pricing](https://platform.acedata.cloud/services/gemini?lang=en) and [Google Gemini API pricing](https://aistudio.google.com/docs/pricing). `usage.cost` is an optional preview, not the finalized bill.
 
 ### Streaming
 
@@ -149,6 +149,58 @@ The stream ends when the connection closes; native Gemini streams do not send `d
 | `gemini-2.0-flash` | Second-generation main model |
 
 For `gemini-4-argon`, thinking and visible text share the output budget. Google recommends at least 32,768 output tokens for ordinary tasks; configure `generationConfig.maxOutputTokens` for your workload and check `finishReason`. This is a recommendation, not a minimum accepted request value. The model ignores `temperature`, `topP`, and `topK` and supports only implicit caching; do not create or reference explicit cached content. These endpoints do not provide the background long-output or server-side session features of Google's separate Interactions API.
+
+## Generate or edit images with Nano Banana
+
+Put the native model ID in `POST /v1/models/{model}:generateContent`. Existing `/v1beta` clients can use the same model IDs. Set `generationConfig.imageConfig.imageSize` to a size supported by the model; omitting it selects `1K`.
+
+| Model | Native model ID | Supported sizes | Credits per successful output |
+|---|---|---|---:|
+| Nano Banana | `gemini-2.5-flash-image` | 1K | 0.14 |
+| Nano Banana 2 | `gemini-3.1-flash-image` | 512px, 1K, 2K, 4K | 0.28 |
+| Nano Banana Pro | `gemini-3-pro-image` | 1K, 2K, 4K | 0.35 |
+| Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | 1K | 0.14 |
+| Nano Banana 2.1 | `gemini-nano-banana-2.1` | 1K, 2K, 4K | 0.20 |
+| Nano Banana 3 | `gemini-nano-banana-3` | 1K, 2K, 4K, 8K | 1K/2K: 0.28; 4K: 0.44; 8K: 0.71 |
+
+Nano Banana 2 also accepts `512` or `0.5K` for 512px; 2 Lite also accepts `1024px` for 1K. For streaming image responses (`:streamGenerateContent?alt=sse`), use Nano Banana, Nano Banana 2, or Nano Banana Pro. The other three image models use non-streaming `generateContent` only.
+
+To generate a square image, submit this request using your application key:
+
+```bash
+curl --fail-with-body --silent --show-error \
+  'https://api.acedata.cloud/v1/models/gemini-nano-banana-2.1:generateContent' \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "contents": [{"role": "user", "parts": [{"text": "Product photo of a blue ceramic mug on a white background."}]}],
+    "generationConfig": {
+      "responseModalities": ["IMAGE"],
+      "imageConfig": {"imageSize": "1K", "aspectRatio": "1:1"}
+    }
+  }' --output response.json
+```
+
+After a successful request, decode the returned image Parts from `candidates[].content.parts[].inlineData.data`. Use each Part's `inlineData.mimeType` to select the file type, and skip Parts marked `thought: true`:
+
+```python
+import base64
+import json
+import mimetypes
+from pathlib import Path
+
+response = json.loads(Path("response.json").read_text())
+for candidate in response.get("candidates", []):
+    for index, part in enumerate(candidate.get("content", {}).get("parts", [])):
+        image = part.get("inlineData")
+        if image and not part.get("thought") and image["mimeType"].startswith("image/"):
+            extension = mimetypes.guess_extension(image["mimeType"]) or ".img"
+            Path(f"mug-{index}{extension}").write_bytes(base64.b64decode(image["data"]))
+```
+
+To edit a reference, use the same route. Add an `inlineData` Part with the reference's `mimeType` and Base64 `data` alongside the text Part describing the edit. For multi-turn edits, preserve the original Part order and `thoughtSignature` fields in the history.
+
+Omit `generationConfig.candidateCount` or set it to `1`. Image output is requested by default; if you specify `responseModalities`, it must include `IMAGE` and can also include `TEXT`. Billing is once per successful image result at the selected size, including when a layered result contains multiple image Parts. Text-only responses or requests that produce no image do not incur an image charge. Check [current pricing](https://platform.acedata.cloud/services/gemini?lang=en) before calling.
 
 ## Advanced Features
 
