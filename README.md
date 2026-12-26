@@ -78,6 +78,10 @@ Explore the supported endpoints and integration guides for Gemini.
 | [Gemini Chat Completion API](https://platform.acedata.cloud/documents/gemini-chat-completions?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/gemini/chat/completions` | [Gemini Chat Completion API Integration Guide](docs/gemini_chat_completions_api_integration_guide.md) |
 | [Gemini Generate Content API](https://platform.acedata.cloud/documents/gemini-generate-content-api?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/v1/models/{model}:generateContent` | [Gemini Generate Content API Integration Guide](docs/gemini_generate_content_api_integration_guide.md) |
 
+## Gemini Helium
+
+Set `model` to `gemini-helium` for text and streaming on `/gemini/chat/completions`, [Responses](https://platform.acedata.cloud/documents/openai-v1-responses-integration?lang=en), or [Messages](https://platform.acedata.cloud/documents/claude-messages?lang=en). Use the request and result fields for the endpoint you choose. This compatibility ID can be served by a different model; the response `model` retains `gemini-helium`. Do not use this ID on native Generate Content.
+
 ## Native Generate Content and pricing
 
 `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon` also support `POST /v1/models/{model}:generateContent` and `POST /v1/models/{model}:streamGenerateContent?alt=sse`. These native methods use `contents`, not `messages`; existing `/v1beta` clients retain the same key and pricing.
